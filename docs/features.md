@@ -103,6 +103,33 @@ used. Feedback in [issues](https://github.com/Koimsurai/Arke/issues) is welcome.
   you open, the folders you visit, the commands you run) has a switch each in Settings, and Home's
   recent files can be hidden.
 
+## Tools
+
+Three programs from [WinRust](https://github.com/Lemxy/WinRust) ship beside `arke.exe` (in `tools\`
+with the installer). Each is started as an ordinary program, and each feature hides itself when its
+program is missing; nothing is installed with Windows.
+
+- **Run** (Ctrl+Alt+R, or the terminal button in the title bar): a command line that runs in the
+  folder on screen, as one typed into the path bar or into Win+R. The programs the file name index
+  found for its first word are listed under it (`note` offers `notepad.exe`, a quoted path works
+  too); the typed line runs as it is, with or without the index.
+- **Search all drives** (Ctrl+Alt+F): file and folder names on every fixed NTFS drive, as you type;
+  every word must be part of the name. Enter opens the hit (a folder in a tab, a file with its
+  program), Ctrl+Enter shows it in its folder, and the footer counts the hits a drive has beyond
+  the ones it sent. The answers come from `rs.exe`, one server per drive that reads that volume's
+  NTFS master file table. Until a drive's server runs, the panel offers **Start the search index**:
+  one administrator prompt for all drives, because reading the MFT needs it. The servers keep
+  running until **Stop search index** in the command palette (Ctrl+Shift+P) or a restart.
+- **View processes**: opens the process viewer beside Arke (`rtaskmgr-win32.exe`) from the panel's
+  header.
+- **PhotoView**: Settings › Integration › Other programs › **Open pictures with PhotoView** opens
+  pictures you open in Arke with `photoview.exe` instead of their Windows program. Off by default;
+  Windows' file associations are never changed.
+
+A portable copy uses the tools only when they are beside `arke.exe` (or in `tools\` there). Build
+them with `cargo xtask winrust` (`build.bat` runs it too); `cargo xtask build` puts them into the
+installers. [What they change on your system](system-changes.md#the-tools-beside-arke).
+
 ## Files
 
 - Copy and move through the Windows shell engine with progress, undo and redo. Large copies on the

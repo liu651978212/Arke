@@ -166,7 +166,7 @@ impl Explorer {
             if command.contains('\\') && !self.path_bar.on_home() {
                 self.run_or_open_namespace(command, cx);
             } else {
-                self.run_in_current_folder(command, cx);
+                self.run_command_line(command, cx);
             }
             return;
         }
@@ -299,10 +299,14 @@ impl Explorer {
         cx.notify();
     }
 
-    fn run_in_current_folder(&mut self, command: String, cx: &mut Context<Self>) {
-        let Some(dir) = self.current_path().map(Path::to_path_buf) else {
-            return;
-        };
+    /// Runs `command` in the folder on screen, as the path bar does for a command typed into it:
+    /// also what the tools panel's run box asks (`workspace/tools_overlay.rs`).
+    pub(crate) fn run_command_line(&mut self, command: String, cx: &mut Context<Self>) {
+        // A page may cover the folder (Home has none): the user's folder is where Win+R would
+        // start it.
+        let dir = self
+            .current_path()
+            .map_or_else(crate::platform::paths::home, Path::to_path_buf);
         let shell = Arc::clone(&self.services.shell);
         let tx = self.events_tx.clone();
         spawn_thread("run-command", move || {

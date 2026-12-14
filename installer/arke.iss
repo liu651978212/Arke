@@ -41,6 +41,13 @@
 #ifndef SourceExe
   #error Pass /DSourceExe=<path to arke.exe>
 #endif
+; The WinRust programs Arke ships beside its exe (rs.exe, rtaskmgr-win32.exe, photoview.exe),
+; built by `cargo xtask build` into a folder of their own. They go in tools\ (Arke looks beside
+; arke.exe and in tools\; `crates/platform/src/windows/winrust.rs`) and nothing is registered
+; with Windows. An empty ToolsDir installs none.
+#ifndef ToolsDir
+  #define ToolsDir ""
+#endif
 #if Arch == "arm64"
   #define ArchSuffix "-arm64"
   #define ArchAllowed "arm64"
@@ -123,6 +130,19 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 
 [Files]
 Source: "{#SourceExe}"; DestDir: "{app}"; DestName: "arke.exe"; Flags: ignoreversion
+; The WinRust programs, when the build made them: rust-search's server, the process viewer and
+; the picture viewer. Their version resources are empty or fixed, so ignoreversion replaces them
+; on every update. `restartreplace` lets an update go through while a server still runs: the
+; running image is replaced at the next restart (the per-user setup can't end an elevated server).
+#if ToolsDir != ""
+  #if FileExists(AddBackslash(ToolsDir) + "rs.exe")
+Source: "{#ToolsDir}\rs.exe"; DestDir: "{app}\tools"; Flags: ignoreversion restartreplace
+Source: "{#ToolsDir}\rtaskmgr-win32.exe"; DestDir: "{app}\tools"; Flags: ignoreversion restartreplace
+Source: "{#ToolsDir}\photoview.exe"; DestDir: "{app}\tools"; Flags: ignoreversion restartreplace
+Source: "{#ToolsDir}\LICENSE-MIT"; DestDir: "{app}\tools"; Flags: ignoreversion
+Source: "{#ToolsDir}\LICENSE-APACHE"; DestDir: "{app}\tools"; Flags: ignoreversion
+  #endif
+#endif
 
 [Icons]
 ; The installed copy's AppUserModelID (`crates/platform/src/windows/app_id.rs`): pinned from

@@ -121,6 +121,8 @@ mod text_input_menu;
 mod title_bar_tabs;
 mod toast_layout;
 mod too_big_for_bin;
+#[cfg(windows)]
+mod tools;
 mod top_bar;
 mod touch;
 mod views;

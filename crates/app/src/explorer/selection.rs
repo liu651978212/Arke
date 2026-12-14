@@ -17,7 +17,7 @@ use super::{
     ToggleCursor, ViewColumns, ViewDetails, ViewMode, preview, spawn_thread,
 };
 use crate::press_guard::is_double_click;
-use crate::settings::Density;
+use crate::settings::{Density, SettingsStore};
 use crate::theme;
 
 /// What letting go of a press on a selected item does to the selection, unless it was dragged.
@@ -746,6 +746,17 @@ impl Explorer {
         }
     }
 
+    /// Opens a path the tools panel found (`workspace/tools_overlay.rs`): a folder here, a file
+    /// with its program. Whether it is a folder comes from rust-search, so nothing is read from
+    /// the disk on the UI thread.
+    pub(crate) fn open_tool_hit(&mut self, path: PathBuf, dir: bool, cx: &mut Context<Self>) {
+        if dir {
+            self.navigate(path, NavKind::New, cx);
+        } else {
+            self.open_file(path, cx);
+        }
+    }
+
     /// Opens with the default app, in this view's sort order (Photos steps through the folder in
     /// it). ShellExecuteExW loads third-party shell extensions, so it runs on a dedicated STA
     /// thread. Shortcuts (`.lnk`) to folders open in Arke instead of Explorer. A file whose type
@@ -759,10 +770,19 @@ impl Explorer {
         let shortcut = path
             .extension()
             .is_some_and(|e| e.eq_ignore_ascii_case("lnk"));
+        // The picture viewer beside Arke, when the setting asks for it: a picture opens there
+        // instead of its Windows program. Windows' associations are left as they are.
+        let photoview = SettingsStore::global(cx)
+            .read(cx)
+            .settings
+            .open_images_with_photoview;
         let sort = self.sort;
         spawn_thread("shell-open", move || {
             if shortcut && let Some((target, true)) = shell.shortcut_target(&path) {
                 let _ = tx.send(AppEvent::OpenFolder(target));
+                return;
+            }
+            if crate::platform::open_picture_with_photoview(&path, photoview) {
                 return;
             }
             let started = std::time::Instant::now();

@@ -266,6 +266,22 @@ Both open the same box.
 | Shift+Enter | Open the folder in a split beside the current tab |
 | Esc | Close |
 
+## Run and search all drives
+
+| Keys | Action |
+| --- | --- |
+| Ctrl+Alt+R | Run: a command line in the folder on screen, with the programs the file name index found for its first word under it |
+| Ctrl+Alt+F | Search all drives: file and folder names on every fixed NTFS drive |
+| Type | Ask the index; the rows update as you type |
+| Up, Down | Move through the rows |
+| Enter | Run the typed line, or open the hit under the cursor |
+| Ctrl+Enter | Show a file query's hit in its folder |
+| Esc | Close the panel |
+
+The panel's two modes switch at its top. The file query needs `rs.exe` beside Arke; without it the
+Run box still runs what you type. "View processes" and "Stop search index" have no key by default;
+both are in the command palette.
+
 ## Context menus and other menus
 
 | Keys | Action |

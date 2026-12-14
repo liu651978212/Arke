@@ -85,6 +85,9 @@ If Arke is useful to you, a ⭐ on GitHub helps other people find it.
 
 - **Search**: as you type, in a folder or the whole computer, with filters for type, size and date, and
   inside files ([search syntax](docs/search.md)).
+- **Tools**: Ctrl+Alt+R runs a command line in the folder on screen, Ctrl+Alt+F searches file names on
+  every fixed NTFS drive, and a process viewer and an optional picture viewer are one click away.
+  Nothing is installed with Windows.
 - **Views**: Details, List, icons, columns and Photos. Each folder remembers its view, sorting, grouping
   and columns.
 - **Files**: jobs you can pause one by one, undo and redo, batch rename, and a shelf for collecting
@@ -97,6 +100,34 @@ If Arke is useful to you, a ⭐ on GitHub helps other people find it.
   changed ([keyboard guide](docs/keyboard.md)), and it works with screen readers (checked with NVDA).
 
 [All features](docs/features.md) · [Changelog](CHANGELOG.md)
+
+## Built-in tools
+
+Three small programs from [WinRust](https://github.com/Lemxy/WinRust) ship beside `arke.exe` (the
+installer puts them in `tools\`). Arke starts them as ordinary programs: no service, scheduled task,
+shell extension or file association is installed, and Windows' own settings stay as they are. Each
+feature hides itself when its program is missing.
+
+- **Run** (Ctrl+Alt+R, or the terminal button in the title bar). A command line that runs in the
+  folder on screen, as one typed into the path bar or into Win+R. As you type, the programs the file
+  name index found for its first word are listed under it (`note` offers `notepad.exe`); the typed
+  line itself always runs as it is, with or without the index.
+- **Search all drives** (Ctrl+Alt+F). File and folder names on every fixed NTFS drive, results as
+  you type; every word must be part of the name. Enter opens a hit, Ctrl+Enter shows it in its
+  folder, and the footer counts the hits a drive has beyond the ones it sent. The answers come from
+  `rs.exe`, one server per drive that reads that volume's NTFS master file table. Until they run,
+  the panel offers **Start the search index**, one administrator prompt for all drives; they keep
+  running until **Stop search index** in the command palette (Ctrl+Shift+P) or a restart.
+- **View processes**. Opens the process viewer in the panel's header (`rtaskmgr-win32.exe`) as a
+  separate program.
+- **PhotoView**. Settings › Integration › Other programs › **Open pictures with PhotoView** opens
+  pictures you open in Arke with `photoview.exe` instead of their Windows program. Off by default;
+  Windows' file associations are never changed.
+
+A portable copy uses the programs only when they are beside `arke.exe` (or in `tools\` there).
+Builds from source make them with `cargo xtask winrust`, which `build.bat` also runs;
+`cargo xtask build` puts them into the installers. [What they change on your
+system](docs/system-changes.md#the-tools-beside-arke).
 
 ## Performance
 

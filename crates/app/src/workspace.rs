@@ -63,6 +63,8 @@ mod tabmove;
 mod tabs;
 mod tabstrip;
 mod title_bar;
+#[cfg(windows)]
+mod tools_overlay;
 mod tooltips;
 // The uninstaller is Windows-only (`crate::uninstall`).
 #[cfg(windows)]
@@ -107,6 +109,16 @@ actions!(
         OpenPalette,
         /// Ctrl+Shift+P: the same box, searching commands.
         OpenCommandPalette,
+        /// The tools panel's run box: a command line as in Win+R, with the programs rust-search
+        /// found for its first word.
+        OpenRunBox,
+        /// The tools panel's file query: files whose names hold every typed word, from
+        /// rust-search.
+        OpenFileQuery,
+        /// The process viewer beside Arke (`rtaskmgr-win32.exe`).
+        ViewProcesses,
+        /// Ends the rust-search servers an earlier start left running.
+        StopSearchIndex,
         CloseTab,
         NextTab,
         PrevTab,
@@ -138,11 +150,17 @@ pub(crate) fn bind_keys(cx: &mut App) {
     crate::recycle_bin::bind_keys(cx);
     crate::home::bind_keys(cx);
     crate::page_filter::bind_keys(cx);
+    #[cfg(windows)]
+    crate::tools::panel::bind_keys(cx);
     let ctx = Some("Workspace");
     cx.bind_keys([
         KeyBinding::new("ctrl-t", OpenPalette, ctx),
         KeyBinding::new("ctrl-n", NewWindow, ctx),
         KeyBinding::new("ctrl-shift-p", OpenCommandPalette, ctx),
+        // Ctrl+Alt, as Win+R: R for the run box, F for the file query. Ctrl+Shift+F is the
+        // explorer's search.
+        KeyBinding::new("ctrl-alt-r", OpenRunBox, ctx),
+        KeyBinding::new("ctrl-alt-f", OpenFileQuery, ctx),
         KeyBinding::new("ctrl-w", CloseTab, ctx),
         KeyBinding::new("ctrl-shift-t", ReopenClosedTab, ctx),
         KeyBinding::new("ctrl-f4", CloseTab, ctx),
@@ -352,6 +370,16 @@ pub(crate) struct PaletteOverlay {
     closing: Option<crate::motion::Leaving<Entity<LocationPalette>>>,
 }
 
+/// The tools panel (Run and file query, `tools/panel.rs`) over the window: the one open (and the
+/// window's subscription to it), and a dismissed one fading out.
+#[cfg(windows)]
+#[derive(Default)]
+pub(crate) struct ToolsOverlay {
+    pub(crate) open: Option<(Entity<crate::tools::panel::ToolsPanel>, Subscription)>,
+    /// The dismissed panel fading out (see `motion::Leaving`).
+    closing: Option<crate::motion::Leaving<Entity<crate::tools::panel::ToolsPanel>>>,
+}
+
 /// The keys an open sidebar, tab or history menu takes while it has the keyboard; any other key
 /// closes it first.
 /// Nothing in `window` has the keyboard any more, after something had it. In tests that is a
@@ -418,6 +446,9 @@ pub(crate) struct Workspace {
     opener_run: Option<(u64, u64)>,
     /// The Ctrl+T palette, open or fading out.
     pub(crate) palette: PaletteOverlay,
+    /// The tools panel (Run and file query), open or fading out.
+    #[cfg(windows)]
+    pub(crate) tools: ToolsOverlay,
     /// The network sign-in dialog and the archive password dialog (`dialogs.rs` keeps them).
     dialogs: dialogs::Dialogs,
     /// The Workspaces panel and the saved workspace this window shows (`saved.rs` keeps it).
@@ -660,6 +691,8 @@ impl Workspace {
             tab_flash: None,
             opener_run: None,
             palette: PaletteOverlay::default(),
+            #[cfg(windows)]
+            tools: ToolsOverlay::default(),
             dialogs: dialogs::Dialogs::default(),
             saved: saved::Saved::new(),
             pages: pages::Pages::default(),
@@ -858,5 +891,44 @@ impl Focusable for Workspace {
     fn focus_handle(&self, cx: &App) -> FocusHandle {
         self.page_focus(cx)
             .unwrap_or_else(|| self.active_view().read(cx).focus_handle(cx))
+    }
+}
+
+/// The tools panel is Windows-only (its programs come from WinRust): its commands and keys do
+/// nothing elsewhere, where there is no `ToolsOverlay` to draw.
+#[cfg(not(windows))]
+impl Workspace {
+    pub(super) fn open_run_box(&mut self, _: &OpenRunBox, _: &mut Window, _: &mut Context<Self>) {}
+
+    pub(super) fn open_file_query(
+        &mut self,
+        _: &OpenFileQuery,
+        _: &mut Window,
+        _: &mut Context<Self>,
+    ) {
+    }
+
+    pub(super) fn view_processes(
+        &mut self,
+        _: &ViewProcesses,
+        _: &mut Window,
+        _: &mut Context<Self>,
+    ) {
+    }
+
+    pub(super) fn stop_search_index(
+        &mut self,
+        _: &StopSearchIndex,
+        _: &mut Window,
+        _: &mut Context<Self>,
+    ) {
+    }
+
+    /// [`palette_overlay`] closes the tools panel when the palette opens; there is none here.
+    pub(super) fn dismiss_tools(&mut self, _: &mut Window, _: &mut Context<Self>) {}
+
+    /// Nothing to draw over the window.
+    pub(super) fn render_tools_overlay(&self, _: &mut Context<Self>) -> Option<gpui::AnyElement> {
+        None
     }
 }

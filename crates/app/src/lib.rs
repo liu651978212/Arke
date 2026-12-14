@@ -132,6 +132,9 @@ mod spring;
 mod texts;
 #[cfg(windows)]
 mod thumb_host;
+/// Arke's own tools, from the programs beside its exe (`platform/winrust.rs`).
+#[cfg(windows)]
+mod tools;
 mod touch_hold;
 mod tray;
 mod ui_stall;
@@ -238,6 +241,12 @@ pub fn run() -> std::process::ExitCode {
     // The platform's own one-shot helpers (on Windows a Browse button's file dialog, and whether
     // the shell reaches Arke's folder-open COM class).
     if let Some(code) = platform::sys::run_helper(&args) {
+        return code;
+    }
+    // An elevated copy of Arke, starting or stopping the rust-search servers: no window, nothing
+    // read, and nothing installed with Windows (`tools/cli.rs`).
+    #[cfg(windows)]
+    if let Some(code) = tools::cli::run(&args) {
         return code;
     }
     let mut args = parse_args();

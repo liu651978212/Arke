@@ -1,0 +1,460 @@
+_version: 2
+# UI text: the tools panel (Run and the file query, answered by rust-search) and the WinRust
+# programs beside Arke (the picture viewer and the process viewer). The UI text is split by topic
+# over the files of this folder; rust-i18n reads them all. To add a language, add a line under each
+# key in every file and map it in arke_platform::locale::locale_for.
+
+# ─── The tools panel (tools/panel.rs)
+
+tools.title:
+  en: Tools
+  zh-TW: 工具
+  zh-CN: 工具
+  de: Werkzeuge
+  es: Herramientas
+  pt-BR: Ferramentas
+  ja: ツール
+  ru: "Инструменты"
+  fr: Outils
+  ko: 도구
+  th: เครื่องมือ
+tools.run_and_find:
+  en: Run and find
+  zh-TW: 執行與尋找
+  zh-CN: 运行与查找
+  de: Ausführen und suchen
+  es: Ejecutar y buscar
+  pt-BR: Executar e localizar
+  ja: 実行と検索
+  ru: "Выполнить и найти"
+  fr: Exécuter et rechercher
+  ko: 실행 및 찾기
+  th: เรียกใช้และค้นหา
+tools.tooltip:
+  en: "Run and find (Ctrl+Alt+R / Ctrl+Alt+F)"
+  zh-TW: 執行與尋找（Ctrl+Alt+R / Ctrl+Alt+F）
+  zh-CN: 运行与查找（Ctrl+Alt+R / Ctrl+Alt+F）
+  de: "Ausführen und suchen (Ctrl+Alt+R / Ctrl+Alt+F)"
+  es: "Ejecutar y buscar (Ctrl+Alt+R / Ctrl+Alt+F)"
+  pt-BR: "Executar e localizar (Ctrl+Alt+R / Ctrl+Alt+F)"
+  ja: 実行と検索 (Ctrl+Alt+R / Ctrl+Alt+F)
+  ru: "Выполнить и найти (Ctrl+Alt+R / Ctrl+Alt+F)"
+  fr: "Exécuter et rechercher (Ctrl+Alt+R / Ctrl+Alt+F)"
+  ko: "실행 및 찾기 (Ctrl+Alt+R / Ctrl+Alt+F)"
+  th: "เรียกใช้และค้นหา (Ctrl+Alt+R / Ctrl+Alt+F)"
+tools.mode_run:
+  en: Run
+  zh-TW: 執行
+  zh-CN: 运行
+  de: Ausführen
+  es: Ejecutar
+  pt-BR: Executar
+  ja: 実行
+  ru: "Выполнить"
+  fr: Exécuter
+  ko: 실행
+  th: เรียกใช้
+tools.mode_find:
+  en: Search all drives
+  zh-TW: 全盤尋找
+  zh-CN: 全盘查找
+  de: Alle Laufwerke
+  es: Todas las unidades
+  pt-BR: Todas as unidades
+  ja: 全ドライブ検索
+  ru: "Все диски"
+  fr: Tous les lecteurs
+  ko: 모든 드라이브
+  th: ทุกไดรฟ์
+tools.placeholder_run:
+  en: Type a command, or a program's name
+  zh-TW: 輸入命令，或程式名稱
+  zh-CN: 输入命令，或程序名称
+  de: Befehl oder Programmnamen eingeben
+  es: Escribe un comando o el nombre de un programa
+  pt-BR: Digite um comando ou o nome de um programa
+  ja: コマンド、またはプログラム名を入力
+  ru: "Введите команду или имя программы"
+  fr: "Saisissez une commande ou le nom d'un programme"
+  ko: 명령 또는 프로그램 이름을 입력하세요
+  th: พิมพ์คำสั่งหรือชื่อโปรแกรม
+tools.placeholder_find:
+  en: Type words in a file's name (all must match)
+  zh-TW: 輸入檔案名稱中的字詞（必須全部符合）
+  zh-CN: 输入文件名中的字词（必须全部匹配）
+  de: Wörter im Dateinamen eingeben (alle müssen passen)
+  es: Escribe palabras del nombre de un archivo (todas deben coincidir)
+  pt-BR: Digite palavras do nome de um arquivo (todas devem corresponder)
+  ja: ファイル名に含まれる単語を入力（すべて一致）
+  ru: "Введите слова из имени файла (все должны совпасть)"
+  fr: "Saisissez des mots du nom d'un fichier (tous doivent correspondre)"
+  ko: 파일 이름에 포함된 단어를 입력하세요(모두 일치해야 함)
+  th: พิมพ์คำในชื่อไฟล์ (ต้องตรงกันทั้งหมด)
+tools.empty_run:
+  en: "Example: notepad, cmd, explorer. Enter runs the line."
+  zh-TW: 例如 notepad、cmd、explorer；按 Enter 執行
+  zh-CN: 例如 notepad、cmd、explorer；按 Enter 运行
+  de: "Zum Beispiel notepad, cmd, explorer. Enter führt die Zeile aus."
+  es: "Por ejemplo, notepad, cmd, explorer. Enter ejecuta la línea."
+  pt-BR: "Por exemplo, notepad, cmd, explorer. Enter executa a linha."
+  ja: "例: notepad、cmd、explorer。Enter で実行します。"
+  ru: "Например: notepad, cmd, explorer. Enter выполняет строку."
+  fr: "Par exemple notepad, cmd, explorer. Entrée exécute la ligne."
+  ko: "예: notepad, cmd, explorer. Enter로 실행합니다."
+  th: "ตัวอย่าง: notepad, cmd, explorer กด Enter เพื่อเรียกใช้"
+tools.empty_find:
+  en: Searches file names on every indexed drive
+  zh-TW: 在所有已建立索引的磁碟機中搜尋檔案名稱
+  zh-CN: 在所有已建立索引的驱动器中搜索文件名
+  de: Durchsucht Dateinamen auf allen indizierten Laufwerken
+  es: Busca nombres de archivo en todas las unidades indexadas
+  pt-BR: Pesquisa nomes de arquivo em todas as unidades indexadas
+  ja: インデックス済みのすべてのドライブでファイル名を検索します
+  ru: "Ищет имена файлов на всех проиндексированных дисках"
+  fr: Recherche les noms de fichiers sur tous les lecteurs indexés
+  ko: 인덱싱된 모든 드라이브에서 파일 이름을 찾습니다
+  th: ค้นหาชื่อไฟล์ในทุกไดรฟ์ที่จัดทำดัชนีแล้ว
+tools.no_match:
+  en: Nothing found
+  zh-TW: 找不到任何項目
+  zh-CN: 未找到任何内容
+  de: Nichts gefunden
+  es: No se encontró nada
+  pt-BR: Nada encontrado
+  ja: 見つかりません
+  ru: "Ничего не найдено"
+  fr: Rien trouvé
+  ko: 찾은 항목 없음
+  th: ไม่พบสิ่งใด
+tools.tag_command:
+  en: Command line
+  zh-TW: 命令列
+  zh-CN: 命令行
+  de: Befehlszeile
+  es: Línea de comandos
+  pt-BR: Linha de comando
+  ja: コマンド ライン
+  ru: "Командная строка"
+  fr: Ligne de commande
+  ko: 명령줄
+  th: บรรทัดคำสั่ง
+tools.tag_folder:
+  en: Folder
+  zh-TW: 資料夾
+  zh-CN: 文件夹
+  de: Ordner
+  es: Carpeta
+  pt-BR: Pasta
+  ja: フォルダー
+  ru: "Папка"
+  fr: Dossier
+  ko: 폴더
+  th: โฟลเดอร์
+tools.tag_program:
+  en: Program
+  zh-TW: 程式
+  zh-CN: 程序
+  de: Programm
+  es: Programa
+  pt-BR: Programa
+  ja: プログラム
+  ru: "Программа"
+  fr: Programme
+  ko: 프로그램
+  th: โปรแกรม
+tools.tag_file:
+  en: File
+  zh-TW: 檔案
+  zh-CN: 文件
+  de: Datei
+  es: Archivo
+  pt-BR: Arquivo
+  ja: ファイル
+  ru: "Файл"
+  fr: Fichier
+  ko: 파일
+  th: ไฟล์
+tools.tag_action:
+  en: Action
+  zh-TW: 動作
+  zh-CN: 操作
+  de: Aktion
+  es: Acción
+  pt-BR: Ação
+  ja: 操作
+  ru: "Действие"
+  fr: Action
+  ko: 작업
+  th: การกระทำ
+tools.start_servers:
+  en: Start the search index
+  zh-TW: 啟動搜尋索引
+  zh-CN: 启动搜索索引
+  de: Suchindex starten
+  es: Iniciar el índice de búsqueda
+  pt-BR: Iniciar o índice de pesquisa
+  ja: 検索インデックスを開始
+  ru: "Запустить индекс поиска"
+  fr: Démarrer l'index de recherche
+  ko: 검색 인덱스 시작
+  th: เริ่มดัชนีการค้นหา
+tools.start_servers_desc:
+  en: One administrator prompt for every drive
+  zh-TW: 所有磁碟機會跳出一次系統管理員提示
+  zh-CN: 所有驱动器弹一次管理员提示
+  de: Eine Administratorabfrage für alle Laufwerke
+  es: Una solicitud de administrador para todas las unidades
+  pt-BR: Uma solicitação de administrador para todas as unidades
+  ja: すべてのドライブで管理者の確認は 1 回だけです
+  ru: "Один запрос администратора для всех дисков"
+  fr: Une seule demande d'administrateur pour tous les lecteurs
+  ko: 모든 드라이브에 대해 관리자 확인 한 번
+  th: แจ้งเตือนผู้ดูแลระบบครั้งเดียวสำหรับทุกไดรฟ์
+tools.starting:
+  en: Starting the search index…
+  zh-TW: 正在啟動搜尋索引…
+  zh-CN: 正在启动搜索索引…
+  de: Suchindex wird gestartet…
+  es: Iniciando el índice de búsqueda…
+  pt-BR: Iniciando o índice de pesquisa…
+  ja: 検索インデックスを起動しています…
+  ru: "Запуск индекса поиска…"
+  fr: Démarrage de l'index de recherche…
+  ko: 검색 인덱스를 시작하는 중…
+  th: กำลังเริ่มดัชนีการค้นหา…
+tools.start_failed:
+  en: The index didn't start
+  zh-TW: 索引未啟動
+  zh-CN: 索引未启动
+  de: Der Index wurde nicht gestartet
+  es: El índice no se inició
+  pt-BR: O índice não foi iniciado
+  ja: インデックスを開始できませんでした
+  ru: "Индекс не запущен"
+  fr: L'index n'a pas démarré
+  ko: 인덱스가 시작되지 않았습니다
+  th: ดัชนีไม่เริ่มทำงาน
+tools.no_server:
+  en: rust-search isn't running yet
+  zh-TW: rust-search 尚未執行
+  zh-CN: rust-search 尚未运行
+  de: rust-search läuft noch nicht
+  es: rust-search aún no se está ejecutando
+  pt-BR: O rust-search ainda não está em execução
+  ja: rust-search はまだ実行されていません
+  ru: "rust-search ещё не запущен"
+  fr: rust-search n'est pas encore en cours d'exécution
+  ko: rust-search가 아직 실행되지 않았습니다
+  th: rust-search ยังไม่ได้ทำงาน
+tools.no_program:
+  en: rust-search isn't beside Arke
+  zh-TW: rust-search 不在 Arke 旁邊
+  zh-CN: rust-search 不在 Arke 旁边
+  de: rust-search liegt nicht neben Arke
+  es: rust-search no está junto a Arke
+  pt-BR: O rust-search não está ao lado do Arke
+  ja: rust-search が Arke の隣にありません
+  ru: "rust-search нет рядом с Arke"
+  fr: rust-search n'est pas à côté d'Arke
+  ko: rust-search가 Arke 옆에 없습니다
+  th: ไม่มี rust-search อยู่ข้าง Arke
+tools.searching:
+  en: Searching…
+  zh-TW: 正在搜尋…
+  zh-CN: 正在搜索…
+  de: Suche…
+  es: Buscando…
+  pt-BR: Pesquisando…
+  ja: 検索中…
+  ru: "Поиск…"
+  fr: Recherche…
+  ko: 검색 중…
+  th: กำลังค้นหา…
+tools.more_one:
+  en: "1 more result · keep typing to narrow"
+  zh-TW: 還有 1 個結果 · 繼續輸入可縮小範圍
+  zh-CN: 还有 1 个结果 · 继续输入可缩小范围
+  de: "Noch 1 Ergebnis · weiter tippen grenzt ein"
+  es: "1 resultado más · sigue escribiendo para acotar"
+  pt-BR: "Mais 1 resultado · continue digitando para refinar"
+  ja: 他に 1 件 · 入力すると絞り込めます
+  ru: "Ещё 1 результат · продолжайте ввод, чтобы сузить"
+  fr: "1 résultat de plus · continuez à saisir pour affiner"
+  ko: 결과 1개 더 · 계속 입력하면 범위가 좁아집니다
+  th: อีก 1 ผลลัพธ์ · พิมพ์ต่อเพื่อจำกัดผลลัพธ์
+tools.more_other:
+  en: "%{count} more results · keep typing to narrow"
+  zh-TW: 還有 %{count} 個結果 · 繼續輸入可縮小範圍
+  zh-CN: 还有 %{count} 个结果 · 继续输入可缩小范围
+  de: "Noch %{count} Ergebnisse · weiter tippen grenzt ein"
+  es: "%{count} resultados más · sigue escribiendo para acotar"
+  pt-BR: "Mais %{count} resultados · continue digitando para refinar"
+  ja: 他に %{count} 件 · 入力すると絞り込めます
+  ru: "Ещё %{count} результатов · продолжайте ввод, чтобы сузить"
+  fr: "%{count} résultats de plus · continuez à saisir pour affiner"
+  ko: 결과 %{count}개 더 · 계속 입력하면 범위가 좁아집니다
+  th: อีก %{count} ผลลัพธ์ · พิมพ์ต่อเพื่อจำกัดผลลัพธ์
+# The counted text is picked as _one / _other; the plain key keeps the check that every t!() key
+# is defined satisfied.
+tools.more:
+  en: "%{count} more results · keep typing to narrow"
+  zh-TW: 還有 %{count} 個結果 · 繼續輸入可縮小範圍
+  zh-CN: 还有 %{count} 个结果 · 继续输入可缩小范围
+  de: "Noch %{count} Ergebnisse · weiter tippen grenzt ein"
+  es: "%{count} resultados más · sigue escribiendo para acotar"
+  pt-BR: "Mais %{count} resultados · continue digitando para refinar"
+  ja: 他に %{count} 件 · 入力すると絞り込めます
+  ru: "Ещё %{count} результатов · продолжайте ввод, чтобы сузить"
+  fr: "%{count} résultats de plus · continuez à saisir pour affiner"
+  ko: 결과 %{count}개 더 · 계속 입력하면 범위가 좁아집니다
+  th: อีก %{count} ผลลัพธ์ · พิมพ์ต่อเพื่อจำกัดผลลัพธ์
+tools.hint_run:
+  en: Run
+  zh-TW: 執行
+  zh-CN: 运行
+  de: Ausführen
+  es: Ejecutar
+  pt-BR: Executar
+  ja: 実行
+  ru: "Выполнить"
+  fr: Exécuter
+  ko: 실행
+  th: เรียกใช้
+tools.hint_open:
+  en: Open
+  zh-TW: 開啟
+  zh-CN: 打开
+  de: Öffnen
+  es: Abrir
+  pt-BR: Abrir
+  ja: 開く
+  ru: "Открыть"
+  fr: Ouvrir
+  ko: 열기
+  th: เปิด
+tools.hint_start:
+  en: Start the index
+  zh-TW: 啟動索引
+  zh-CN: 启动索引
+  de: Index starten
+  es: Iniciar el índice
+  pt-BR: Iniciar o índice
+  ja: インデックスを開始
+  ru: "Запустить индекс"
+  fr: Démarrer l'index
+  ko: 인덱스 시작
+  th: เริ่มดัชนี
+tools.hint_reveal:
+  en: Show in folder
+  zh-TW: 在資料夾中顯示
+  zh-CN: 在文件夹中显示
+  de: Im Ordner anzeigen
+  es: Mostrar en la carpeta
+  pt-BR: Mostrar na pasta
+  ja: フォルダーで表示
+  ru: "Показать в папке"
+  fr: Afficher dans le dossier
+  ko: 폴더에서 보기
+  th: แสดงในโฟลเดอร์
+tools.hint_close:
+  en: Close
+  zh-TW: 關閉
+  zh-CN: 关闭
+  de: Schließen
+  es: Cerrar
+  pt-BR: Fechar
+  ja: 閉じる
+  ru: "Закрыть"
+  fr: Fermer
+  ko: 닫기
+  th: ปิด
+tools.processes:
+  en: View processes
+  zh-TW: 查看處理程序
+  zh-CN: 查看进程
+  de: Prozesse anzeigen
+  es: Ver procesos
+  pt-BR: Ver processos
+  ja: プロセスを表示
+  ru: "Просмотр процессов"
+  fr: Afficher les processus
+  ko: 프로세스 보기
+  th: ดูโปรเซส
+
+# ─── Commands (commands.rs)
+
+cmd.tools_run:
+  en: Run…
+  zh-TW: 執行…
+  zh-CN: 运行…
+  de: Ausführen…
+  es: Ejecutar…
+  pt-BR: Executar…
+  ja: 実行…
+  ru: "Выполнить…"
+  fr: Exécuter…
+  ko: 실행…
+  th: เรียกใช้…
+cmd.tools_find:
+  en: Search all drives…
+  zh-TW: 全盤尋找…
+  zh-CN: 全盘查找…
+  de: Alle Laufwerke durchsuchen…
+  es: Buscar en todas las unidades…
+  pt-BR: Localizar em todas as unidades…
+  ja: すべてのドライブを検索…
+  ru: "Поиск на всех дисках…"
+  fr: Rechercher sur tous les lecteurs…
+  ko: 모든 드라이브 찾기…
+  th: ค้นหาทุกไดรฟ์…
+cmd.view_processes:
+  en: View processes
+  zh-TW: 查看處理程序
+  zh-CN: 查看进程
+  de: Prozesse anzeigen
+  es: Ver procesos
+  pt-BR: Ver processos
+  ja: プロセスを表示
+  ru: "Просмотр процессов"
+  fr: Afficher les processus
+  ko: 프로세스 보기
+  th: ดูโปรเซส
+cmd.stop_search_index:
+  en: Stop search index
+  zh-TW: 停止搜尋索引
+  zh-CN: 停止搜索索引
+  de: Suchindex stoppen
+  es: Detener el índice de búsqueda
+  pt-BR: Parar o índice de pesquisa
+  ja: 検索インデックスを停止
+  ru: "Остановить индекс поиска"
+  fr: Arrêter l'index de recherche
+  ko: 검색 인덱스 중지
+  th: หยุดดัชนีการค้นหา
+
+# ─── Settings › Integration › Other programs (settings_panel/files.rs)
+
+settings.open_images_with_photoview:
+  en: Open pictures with PhotoView
+  zh-TW: 使用 PhotoView 開啟圖片
+  zh-CN: 使用 PhotoView 打开图片
+  de: Bilder mit PhotoView öffnen
+  es: Abrir imágenes con PhotoView
+  pt-BR: Abrir imagens com o PhotoView
+  ja: PhotoView で画像を開く
+  ru: "Открывать изображения в PhotoView"
+  fr: Ouvrir les images avec PhotoView
+  ko: PhotoView로 사진 열기
+  th: เปิดรูปภาพด้วย PhotoView
+settings.open_images_with_photoview_desc:
+  en: The viewer beside Arke opens pictures you open here. Windows' file associations stay as they are; off opens them with their usual program.
+  zh-TW: 在這裡開啟圖片時，改用 Arke 旁邊的檢視器。Windows 的檔案關聯不會改變；關閉時以原本的程式開啟。
+  zh-CN: 在此处打开图片时，改用 Arke 旁边的查看器。Windows 的文件关联不会改变；关闭时用原来的程序打开。
+  de: Der Betrachter neben Arke öffnet hier geöffnete Bilder. Windows-Zuordnungen bleiben unverändert; aus öffnet sie mit ihrem üblichen Programm.
+  es: El visor junto a Arke abre las imágenes que abras aquí. Las asociaciones de Windows no cambian; desactivado, se abren con su programa habitual.
+  pt-BR: O visualizador ao lado do Arke abre as imagens abertas aqui. As associações do Windows não mudam; desativado, elas abrem com o programa habitual.
+  ja: ここで開いた画像を Arke の隣のビューアーで開きます。Windows の関連付けは変わりません。オフのときは通常のプログラムで開きます。
+  ru: "Программа просмотра рядом с Arke открывает изображения, открытые здесь. Сопоставления файлов Windows не меняются; выключено — открываются обычной программой."
+  fr: La visionneuse à côté d'Arke ouvre les images ouvertes ici. Les associations Windows restent inchangées ; désactivé, elles s'ouvrent avec leur programme habituel.
+  ko: 여기서 연 사진을 Arke 옆의 뷰어로 엽니다. Windows 파일 연결은 그대로 유지됩니다. 끄면 평소 프로그램으로 엽니다.
+  th: ตัวดูรูปข้าง Arke จะเปิดรูปที่เปิดที่นี่ การเชื่อมโยงไฟล์ของ Windows ยังคงเดิม เมื่อปิดจะเปิดด้วยโปรแกรมปกติ

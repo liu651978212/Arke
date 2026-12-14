@@ -204,7 +204,16 @@ impl Properties {
         }
         let shell = Arc::clone(&self.services.shell);
         let tx = self.tx.clone();
+        // As in the list: the picture viewer beside Arke, when the setting asks for it.
+        let photoview = SettingsStore::global(cx)
+            .read(cx)
+            .settings
+            .open_images_with_photoview;
         spawn_thread("properties-open", move || {
+            if crate::platform::open_picture_with_photoview(&path, photoview) {
+                let _ = tx.send(Msg::Action(Ok(())));
+                return;
+            }
             let result = shell.open(&path, None).map_err(|e| e.to_string());
             let _ = tx.send(Msg::Action(result));
         });

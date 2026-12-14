@@ -469,6 +469,24 @@ impl Explorer {
                 .child(Self::title_drag("search-trail", cx).flex_1())
                 .into_any_element(),
         );
+        // The tools panel: Run, the file query and the process viewer (Windows only, where the
+        // WinRust programs are). Beside the operations button, before the window buttons.
+        #[cfg(windows)]
+        controls.push(
+            crate::components::IconButton::new(
+                "title-tools",
+                Icon::Terminal,
+                t!("tools.run_and_find"),
+            )
+            .into_div()
+            .debug_selector(|| "title-tools".to_owned())
+            .aria_keyshortcuts("Ctrl+Alt+R, Ctrl+Alt+F")
+            .tooltip_below(t!("tools.tooltip").into_owned())
+            .on_click(|_: &ClickEvent, window: &mut Window, cx: &mut gpui::App| {
+                window.dispatch_action(Box::new(crate::workspace::OpenRunBox), cx);
+            })
+            .into_any_element(),
+        );
         controls.extend(
             self.render_op_center(window, cx)
                 .map(IntoElement::into_any_element),

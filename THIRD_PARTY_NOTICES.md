@@ -106,3 +106,16 @@ Copyright (c) Files Community. Licensed under the MIT License.
 
 No code was copied. They were only read to understand list virtualization and file watching;
 Arke's implementation is independent.
+
+## WinRust (`rs`, `rtaskmgr-win32`, `photoview`)
+
+- License: MIT OR Apache-2.0
+- Copyright (c) 2026 Lemxy
+- Source: <https://github.com/Lemxy/WinRust>
+- Vendored: `third_party/winrust` (see its `README.md`)
+
+Arke builds three programs from this source and ships them beside `arke.exe` (or in `tools\`):
+`rs.exe` (rust-search's search server and query), `rtaskmgr-win32.exe` (the process viewer) and
+`photoview.exe` (the picture viewer). They run as separate programs, started by Arke as child
+processes; nothing is registered with Windows. The license texts are in
+`third_party/winrust/LICENSE-MIT` and `LICENSE-APACHE`, and are installed with the programs.

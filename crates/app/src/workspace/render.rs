@@ -140,6 +140,10 @@ impl Render for Workspace {
             }))
             .on_action(cx.listener(Self::open_palette))
             .on_action(cx.listener(Self::open_command_palette))
+            .on_action(cx.listener(Self::open_run_box))
+            .on_action(cx.listener(Self::open_file_query))
+            .on_action(cx.listener(Self::view_processes))
+            .on_action(cx.listener(Self::stop_search_index))
             .on_action(cx.listener(Self::open_settings))
             .on_action(cx.listener(Self::close_active))
             .on_action(cx.listener(Self::reopen_closed_tab))
@@ -345,6 +349,8 @@ impl Render for Workspace {
                         )
                     }),
             )
+            // The tools panel (Run and the file query): the same veil and motion as the palette.
+            .children(self.render_tools_overlay(cx))
             .children(crate::frame_probe::marker())
             // Over everything else: the edges that resize the window where the system doesn't.
             .children(crate::chrome::resize_frame(window))

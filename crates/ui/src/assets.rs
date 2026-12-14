@@ -160,6 +160,8 @@ icons![
     Sort => "sort",
     Globe => "globe",
     Power => "power",
+    // A running process's pulse (the tools panel's "View processes")
+    Activity => "activity",
     Info => "info",
     // What only administrators may change (#586)
     Lock => "lock",

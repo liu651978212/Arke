@@ -1287,6 +1287,16 @@ pub(super) static ROWS: &[Row] = &[
         files::external_copy,
     )
     .holds(plain!(external_copy, |s| command_words(&s.external_copy))),
+    Row::new(
+        (P::Integration, G::Programs, 25),
+        "photo-view",
+        "settings.open_images_with_photoview",
+        files::photo_view,
+    )
+    // Only when the viewer is beside Arke: the switch would have nothing to open.
+    .when(|_| crate::platform::has_photo_viewer())
+    .words(&["photoview", "image", "picture", "photo", "viewer"])
+    .holds(on_off!(open_images_with_photoview)),
     // About and updates.
     Row::new(
         (P::About, G::AboutHead, 10),

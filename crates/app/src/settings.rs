@@ -936,6 +936,9 @@ pub(crate) struct Settings {
     /// its preview is open: a line for the pipe of `external_preview`, with `{file}` and `{sid}`
     /// (`external.rs`). Empty: nothing is sent (#145).
     pub(crate) external_preview_switch: String,
+    /// Open pictures with the viewer beside Arke (`photoview.exe`) instead of their Windows
+    /// program. Off by default: Windows' file associations are never changed.
+    pub(crate) open_images_with_photoview: bool,
     /// Where the search box searches when Ctrl+F opens it (#513).
     pub(crate) search_default: crate::explorer::scope::Scope,
     /// Ctrl+T searches the whole PC. Needs an index, off by default.
@@ -1286,6 +1289,7 @@ impl Default for Settings {
             preview_pane: false,
             external_preview: String::new(),
             external_preview_switch: String::new(),
+            open_images_with_photoview: false,
             search_default: crate::explorer::scope::Scope::default(),
             global_search: false,
             search_network: Vec::new(),

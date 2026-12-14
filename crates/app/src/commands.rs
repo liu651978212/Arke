@@ -128,6 +128,30 @@ pub(crate) static COMMANDS: &[Command] = &[
         ["ctrl-t"],
         crate::workspace::OpenPalette
     ),
+    command!(
+        "tools_run",
+        WORKSPACE,
+        ["ctrl-alt-r"],
+        crate::workspace::OpenRunBox
+    ),
+    command!(
+        "tools_find",
+        WORKSPACE,
+        ["ctrl-alt-f"],
+        crate::workspace::OpenFileQuery
+    ),
+    command!(
+        "view_processes",
+        WORKSPACE,
+        [],
+        crate::workspace::ViewProcesses
+    ),
+    command!(
+        "stop_search_index",
+        WORKSPACE,
+        [],
+        crate::workspace::StopSearchIndex
+    ),
     command!("new_tab", WORKSPACE, [], crate::workspace::NewTab),
     command!(
         "duplicate_tab",
@@ -497,6 +521,9 @@ pub(crate) fn find(id: &str) -> Option<&'static Command> {
 const MOVES_FOCUS: &[&str] = &[
     "command_palette",
     "go_to_folder",
+    // The tools panel's box takes the keyboard, as Ctrl+T's does.
+    "tools_run",
+    "tools_find",
     "open_workspaces",
     "open_settings",
     "edit_layout",

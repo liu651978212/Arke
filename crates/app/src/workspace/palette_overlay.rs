@@ -65,6 +65,9 @@ impl Workspace {
         if self.palette.open.is_some() {
             return;
         }
+        // One box over the window at a time. (On systems without the tools panel this is the
+        // no-op stub; it is not skipped by a `tools` field check, which only Windows has.)
+        self.dismiss_tools(window, cx);
         let current = self.current_dir(cx);
         let mut candidates: Vec<Candidate> = Vec::new();
         let mut push =

@@ -59,7 +59,15 @@ impl Workspace {
     pub(in crate::workspace) fn open_with_shell(&self, path: PathBuf, cx: &mut Context<Self>) {
         crate::search_history::SearchHistory::record(&path, false, cx);
         let shell = Arc::clone(&self.services.shell);
+        // As in the list: the picture viewer beside Arke, when the setting asks for it.
+        let photoview = SettingsStore::global(cx)
+            .read(cx)
+            .settings
+            .open_images_with_photoview;
         crate::explorer::spawn_thread("home-open", move || {
+            if crate::platform::open_picture_with_photoview(&path, photoview) {
+                return;
+            }
             if let Err(err) = shell.open(&path, None) {
                 log::info!("cannot open {}: {err}", path.display());
             }

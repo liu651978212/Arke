@@ -50,6 +50,49 @@ mod linux;
 mod unported;
 #[cfg(windows)]
 pub(crate) mod windows;
+/// The WinRust programs beside Arke's exe: rust-search, the task manager and the picture viewer.
+#[cfg(windows)]
+pub(crate) mod winrust;
+
+/// Opens `path` with the picture viewer beside Arke when `enabled` says the setting is on and the
+/// viewer decodes that kind of picture. Whether it was opened: `false` leaves the file to the
+/// system's program. Windows only; elsewhere false.
+pub(crate) fn open_picture_with_photoview(path: &std::path::Path, enabled: bool) -> bool {
+    #[cfg(windows)]
+    {
+        enabled && winrust::is_photo(path) && winrust::open_photo_viewer(path).is_ok()
+    }
+    #[cfg(not(windows))]
+    {
+        let _ = (path, enabled);
+        false
+    }
+}
+
+/// Whether the picture viewer is beside Arke (its setting row is hidden when it isn't). Windows
+/// only; elsewhere false.
+pub(crate) fn has_photo_viewer() -> bool {
+    #[cfg(windows)]
+    {
+        winrust::program(winrust::PHOTO_VIEWER).is_some()
+    }
+    #[cfg(not(windows))]
+    {
+        false
+    }
+}
+
+/// Whether the process viewer is beside Arke (the tools panel's button, Windows only).
+#[cfg(windows)]
+pub(crate) fn has_process_viewer() -> bool {
+    winrust::program(winrust::TASK_MANAGER).is_some()
+}
+
+/// Starts the process viewer beside Arke (`rtaskmgr-win32.exe`); `Ok` once it has started.
+#[cfg(windows)]
+pub(crate) fn open_process_viewer() -> std::io::Result<()> {
+    winrust::open_process_viewer()
+}
 /// Where the facades take their names from on systems other than Windows: Linux's port, which
 /// passes on the stand-ins for what it hasn't ported yet, and the stand-ins themselves elsewhere.
 #[cfg(target_os = "linux")]

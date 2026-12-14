@@ -20,6 +20,8 @@
 use gpui::{AnyElement, App, ClickEvent, Context, Window, div, prelude::*};
 use rust_i18n::t;
 
+#[cfg(windows)]
+use super::OpenRunBox;
 use super::sidebar::SidebarAction;
 use super::{OpenPalette, Workspace, drag_area, tabstrip};
 use crate::assets::Icon;
@@ -229,6 +231,9 @@ impl Workspace {
                     .items_center()
                     .h_full()
                     .child(tabstrip::measure_width(&cells.tail))
+                    // The tools panel (Run / file query), Windows only: its programs come from
+                    // WinRust.
+                    .children(Self::title_tools(cx))
                     // Back to the sidebar, as at the end of the strip's own row.
                     .child(super::sidebar::tab_layout_button(true))
                     .children(ops)
@@ -300,6 +305,36 @@ impl Workspace {
                 }),
             )
             .into_any_element()
+    }
+
+    /// The tools panel's button: Run, the file query and the process viewer in one box (Windows
+    /// only, where the WinRust programs are).
+    #[cfg(windows)]
+    #[expect(
+        clippy::unnecessary_wraps,
+        reason = "the non-Windows stub has the same Option signature and returns None"
+    )]
+    pub(super) fn title_tools(cx: &mut Context<Self>) -> Option<AnyElement> {
+        Some(
+            crate::components::IconButton::new(
+                "title-tools",
+                Icon::Terminal,
+                t!("tools.run_and_find"),
+            )
+            .into_div()
+            .aria_keyshortcuts("Ctrl+Alt+R, Ctrl+Alt+F")
+            .tooltip_below(t!("tools.tooltip").into_owned())
+            .on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
+                this.open_run_box(&OpenRunBox, window, cx);
+            }))
+            .into_any_element(),
+        )
+    }
+
+    /// No tools panel outside Windows.
+    #[cfg(not(windows))]
+    pub(super) fn title_tools(_: &mut Context<Self>) -> Option<AnyElement> {
+        None
     }
 
     /// "+" right after the last tab: a new tab, as Ctrl+T.

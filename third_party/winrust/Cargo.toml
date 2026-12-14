@@ -1,0 +1,18 @@
+# Vendored from https://github.com/Lemxy/WinRust (MIT OR Apache-2.0); see README.md here.
+# Only the two programs Arke ships from this workspace are kept. rust-search stays a separate
+# project (its own Cargo.lock and panic = "unwind"), exactly as upstream keeps it.
+[workspace]
+resolver = "3"
+members = [
+    "common",
+    "plugins/rtaskmgr-win32",
+    "plugins/photoview",
+]
+exclude = ["plugins/rust-search"]
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

@@ -18,6 +18,10 @@
 //!                                                 print the version a build would get
 //! cargo xtask i18n <status|missing|merge> ...     translation helper for the locale files (i18n.rs)
 //! cargo xtask licenses                            regenerate THIRD_PARTY_LICENSES.md (cargo-about)
+//! cargo xtask winrust [--profile debug|release] [--target <triple>] [--dest <dir>]
+//!                                                 build the WinRust programs beside arke.exe
+//!                                                 (third_party/winrust: rs.exe, the process
+//!                                                 viewer, the picture viewer)
 //! cargo xtask build <stable|rc|nightly> [--number N] [--arch x64|arm64] [--fast]
 //!                                                 package the exes into dist/ (exe, installer,
 //!                                                 each with a .sha256, the exe's .pdb, notes,
@@ -71,6 +75,7 @@ use notes::{Bump, ChangeText, LANGS};
 
 mod gpui_patches;
 mod i18n;
+mod winrust;
 use arke_notes as notes;
 
 fn root() -> PathBuf {
@@ -1177,13 +1182,26 @@ fn notes_asset(version: &str, lang: &str) -> String {
     }
 }
 
-/// Builds the installer around `exe` with Inno Setup; returns its path.
-fn build_setup(iscc: &Path, version: &str, arch: Arch, exe: &Path, dist: &Path) -> Result<PathBuf> {
-    let status = Command::new(iscc)
+/// Builds the installer around `exe` with Inno Setup; returns its path. `tools` holds the WinRust
+/// programs to install in `tools\`, when the build made them.
+fn build_setup(
+    iscc: &Path,
+    version: &str,
+    arch: Arch,
+    exe: &Path,
+    dist: &Path,
+    tools: Option<&Path>,
+) -> Result<PathBuf> {
+    let mut command = Command::new(iscc);
+    command
         .arg("/Q")
         .arg(format!("/DAppVersion={version}"))
         .arg(format!("/DArch={}", arch.name))
-        .arg(format!("/DSourceExe={}", exe.display()))
+        .arg(format!("/DSourceExe={}", exe.display()));
+    if let Some(tools) = tools {
+        command.arg(format!("/DToolsDir={}", tools.display()));
+    }
+    let status = command
         .arg(format!("/O{}", dist.display()))
         .arg(root().join("installer").join("arke.iss"))
         .status()
@@ -1197,6 +1215,10 @@ fn build_setup(iscc: &Path, version: &str, arch: Arch, exe: &Path, dist: &Path) 
 /// Packages release builds as dist/arke-<version>[-arm64].exe and, with Inno Setup, the
 /// installers, each with a .sha256, plus release notes. Returns (version, file paths). On Linux
 /// it builds for this machine's architecture and packages with [`package_linux`] instead.
+#[expect(
+    clippy::too_many_lines,
+    reason = "one packaging pass: the build, each architecture's files, the setup and the notes"
+)]
 fn cmd_build(args: &[String]) -> Result<(String, Vec<PathBuf>)> {
     let channel = args.first().map_or_default(String::as_str);
     let version = release_version(channel, args)?;
@@ -1258,6 +1280,20 @@ fn cmd_build(args: &[String]) -> Result<(String, Vec<PathBuf>)> {
         let file_name = exe_name(&version, arch);
         let exe = dist.join(&file_name);
         let built = target_dir.join(arch.target).join(profile).join("arke.exe");
+        // The WinRust programs for this architecture (their own workspaces, built separately):
+        // the installer puts them in tools\ beside Arke.
+        let tools = dist.join(format!("tools-{}", arch.name));
+        winrust::run(
+            &root(),
+            &[
+                "--profile".to_owned(),
+                "release".to_owned(),
+                "--target".to_owned(),
+                arch.target.to_owned(),
+                "--dest".to_owned(),
+                tools.to_string_lossy().into_owned(),
+            ],
+        )?;
         std::fs::copy(&built, &exe)
             .with_context(|| format!("copying {} to {}", built.display(), exe.display()))?;
         let (hash, len) = write_sha256(&exe)?;
@@ -1274,7 +1310,7 @@ fn cmd_build(args: &[String]) -> Result<(String, Vec<PathBuf>)> {
             .with_context(|| format!("copying {} to {}", built_pdb.display(), pdb.display()))?;
         match iscc() {
             Some(iscc) => {
-                let setup = build_setup(&iscc, &version, arch, &exe, &dist)?;
+                let setup = build_setup(&iscc, &version, arch, &exe, &dist, Some(&tools))?;
                 let (hash, len) = write_sha256(&setup)?;
                 println!(
                     "done: {} ({:.1} MB, SHA-256 {hash})",
@@ -1605,11 +1641,12 @@ fn main() -> ExitCode {
         Some("i18n") => i18n::run(&root(), rest),
         Some("licenses") => cmd_licenses(),
         Some("build") => cmd_build(rest).map(|_| ()),
+        Some("winrust") => winrust::run(&root(), rest),
         Some("publish") => cmd_publish(rest),
         Some("sign-check") => cmd_sign_check(),
         Some("gpui-patches") => gpui_patches::run(&root(), rest),
         _ => Err(anyhow!(
-            "usage: cargo xtask <change|status|version|release-version|i18n|licenses|build|publish|sign-check|gpui-patches> ..."
+            "usage: cargo xtask <change|status|version|release-version|i18n|licenses|build|winrust|publish|sign-check|gpui-patches> ..."
         )),
     };
     match result {

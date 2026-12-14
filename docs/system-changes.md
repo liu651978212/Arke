@@ -25,6 +25,26 @@ reports names inside other users' profile folders. Windows keeps it under
 `HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\ArkeIndex`. You can remove it from the same
 place.
 
+## The tools beside Arke
+
+The Run box and "Search all drives" use the programs from WinRust that ship beside `arke.exe`
+(`rs.exe`, `rtaskmgr-win32.exe`, `photoview.exe`; the installer puts them in `tools\`). They are
+plain programs, not shell extensions: no service, scheduled task, file association or registry key
+is written for them.
+
+A file query talks to `rs.exe` over one Named Pipe per drive (`\\.\pipe\rs-search-<drive>`).
+Reading a volume's NTFS master file table needs administrator rights, so **Start the search index**
+asks once and runs an elevated copy of Arke (`arke.exe --rust-search-start <file>`), which starts
+one `rs --serve` process for every fixed NTFS drive. The servers read only the file table, never
+file contents, and keep running until **Stop search index** in the command palette (one more
+administrator prompt) or a restart. Their process ids are kept in
+`%APPDATA%\Arke\rust-search-servers.txt`, which is also how the elevated copy knows which processes
+to end; it goes away with the rest of `%APPDATA%\Arke`.
+
+The process viewer and PhotoView are started as ordinary child processes when you ask for them and
+change nothing on the system. Windows' file associations stay as they are even with
+"Open pictures with PhotoView" on: only files you open in Arke go to `photoview.exe`.
+
 ## Open folders in Arke
 
 The optional "Open folders in Arke" setting makes Arke the folder handler for your Windows account.

@@ -58,6 +58,7 @@ pub mod tray;
 pub mod video;
 pub mod viewsite;
 pub mod virtual_drop;
+pub mod winrust;
 
 use std::os::windows::ffi::OsStrExt;
 use std::path::{Path, PathBuf};
@@ -163,14 +164,24 @@ pub enum ElevateError {
     /// Windows started it but returned no process handle.
     #[error("no process")]
     NoProcess,
-    /// It did not exit within two minutes.
+    /// It did not exit within the time asked.
     #[error("timed out")]
     TimedOut,
 }
 
-/// Runs `exe` elevated (UAC prompt) and waits for it to exit.
+/// Runs `exe` elevated (UAC prompt) and waits up to two minutes for it to exit.
 /// Returns the exit code; a cancelled prompt is `Err`. Call from a background thread.
 pub fn run_elevated(exe: &Path, args: &str) -> Result<u32, ElevateError> {
+    run_elevated_within(exe, args, std::time::Duration::from_secs(120))
+}
+
+/// [`run_elevated`] with a wait of its own: starting the search servers can take minutes on a
+/// big drive, which is still a child of the elevated copy. Call from a background thread.
+pub fn run_elevated_within(
+    exe: &Path,
+    args: &str,
+    timeout: std::time::Duration,
+) -> Result<u32, ElevateError> {
     use windows::Win32::Foundation::WAIT_OBJECT_0;
     use windows::Win32::System::Threading::{GetExitCodeProcess, WaitForSingleObject};
     use windows::Win32::UI::Shell::SEE_MASK_NOCLOSEPROCESS;
@@ -205,7 +216,12 @@ pub fn run_elevated(exe: &Path, args: &str) -> Result<u32, ElevateError> {
         return Err(ElevateError::NoProcess);
     }
     // SAFETY: process is a valid process handle, open until it drops.
-    let waited = unsafe { WaitForSingleObject(*process, 120_000) };
+    let waited = unsafe {
+        WaitForSingleObject(
+            *process,
+            u32::try_from(timeout.as_millis()).unwrap_or(u32::MAX),
+        )
+    };
     let mut code = 1u32;
     // SAFETY: as above; code is a valid out pointer.
     let ok =

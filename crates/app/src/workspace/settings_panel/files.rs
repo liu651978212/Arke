@@ -291,6 +291,14 @@ on_off_row!(
 );
 
 // Integration › Other programs.
+on_off_row!(
+    photo_view,
+    Icon::Image,
+    t!("settings.open_images_with_photoview"),
+    Some(t!("settings.open_images_with_photoview_desc")),
+    "photo-view",
+    open_images_with_photoview
+);
 
 /// What the external copy program's empty field shows: its syntax by example (`external.rs`).
 pub(super) const COPY_PLACEHOLDER: &str = if cfg!(windows) {
