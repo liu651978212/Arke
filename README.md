@@ -1,4 +1,4 @@
-<p align="center"><img src="crates/app/assets/brand/arke.svg" width="96" alt="Arke logo"></p>
+<p align="center"><img src="crates/app/assets/brand/arke.svg" width="96" alt="Arke logo"></p> 
 
 <h1 align="center">Arke</h1>
 
