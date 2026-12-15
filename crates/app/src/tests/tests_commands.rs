@@ -75,7 +75,7 @@ fn click_named(cx: &mut VisualTestContext, selector: String) {
 
 /// The command whose new keys are awaited, as a screen reader reads its row ("Go up, press the
 /// keys"), and whether the keys pressed are taken (Swap is offered).
-fn recording(cx: &mut VisualTestContext) -> Option<(&'static str, bool)> {
+pub(super) fn recording(cx: &mut VisualTestContext) -> Option<(&'static str, bool)> {
     screen::connect(cx);
     let screen = screen::Screen::read(cx);
     let waiting = format!(", {}", t!("shortcuts.press"));

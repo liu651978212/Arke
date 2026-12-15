@@ -256,11 +256,12 @@ fn shift_alt_moves_a_sidebar_section_and_says_where(cx: &mut TestAppContext) {
             "this_pc",
             "shelf",
             "network",
+            "tools",
             "tabs"
         ]
     );
     assert_eq!(cursor(cx).as_deref(), Some("section-this-pc-header"));
-    assert!(told(cx, &crate::layout::moved_text(Item::ThisPc, 3, 7)));
+    assert!(told(cx, &crate::layout::moved_text(Item::ThisPc, 3, 8)));
     assert!(bounds(cx, "this-pc-header").top() < bounds(cx, "shelf-row").top());
     // Back down: the built-in order again, nothing stored.
     cx.simulate_keystrokes("alt-shift-down");
@@ -272,6 +273,9 @@ fn shift_alt_moves_a_sidebar_section_and_says_where(cx: &mut TestAppContext) {
     cx.simulate_keystrokes("escape");
     settle(cx);
     walk_to(cx, "section-tabs-header");
+    // Past the tools, then Network.
+    cx.simulate_keystrokes("alt-shift-up");
+    settle(cx);
     cx.simulate_keystrokes("alt-shift-up");
     settle(cx);
     assert_eq!(
@@ -283,10 +287,11 @@ fn shift_alt_moves_a_sidebar_section_and_says_where(cx: &mut TestAppContext) {
             "shelf",
             "this_pc",
             "tabs",
-            "network"
+            "network",
+            "tools"
         ]
     );
-    assert!(told(cx, &crate::layout::moved_text(Item::Tabs, 5, 7)));
+    assert!(told(cx, &crate::layout::moved_text(Item::Tabs, 5, 8)));
     assert!(drawn(cx, "sidebar-places-below"));
     assert!(bounds(cx, "network-header").top() > bounds(cx, "tabs-header").top());
     // Right under the tabs, with the free room below it (#1091).

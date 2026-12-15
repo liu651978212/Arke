@@ -552,6 +552,21 @@ impl Workspace {
         self.show_settings(window, cx);
     }
 
+    /// Opens Settings › Keyboard shortcuts on `id`'s row and starts recording its key: the
+    /// tools' sidebar rows ask for it from their menus.
+    pub(super) fn open_shortcut_settings(
+        &mut self,
+        id: &'static str,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        self.open_settings(&OpenSettings, window, cx);
+        if let Some(page) = &self.pages.settings {
+            page.panel
+                .update(cx, |panel, cx| panel.record_command(id, window, cx));
+        }
+    }
+
     /// Draws the Settings page over the active tab, which was opened for it (a new tab, or one the
     /// last session had it in).
     pub(super) fn show_settings(&mut self, window: &mut Window, cx: &mut Context<Self>) {

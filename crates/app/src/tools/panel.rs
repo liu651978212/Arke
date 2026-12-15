@@ -209,6 +209,12 @@ impl ToolsPanel {
         self.rows.iter().map(|row| row.text.clone()).collect()
     }
 
+    /// Whether the body says rust-search is missing, as a test reads it.
+    #[cfg(test)]
+    pub(crate) fn says_no_program(&self) -> bool {
+        self.status == Status::NoProgram
+    }
+
     pub(crate) fn set_mode(&mut self, mode: Mode, cx: &mut Context<Self>) {
         if self.mode == mode {
             return;
@@ -243,7 +249,12 @@ impl ToolsPanel {
             self.rows.clear();
         }
         if text.is_empty() {
-            self.status = Status::Idle;
+            // The file query says why it cannot search before anything is typed, not only after.
+            self.status = if self.mode == Mode::Find && !search::available() {
+                Status::NoProgram
+            } else {
+                Status::Idle
+            };
             cx.notify();
             return;
         }
@@ -626,13 +637,13 @@ impl Render for ToolsPanel {
             })
         });
         // "Nothing found" only once a served query came back empty; meanwhile the body says it
-        // is searching, or why it can't.
-        let body_text = if empty {
+        // is searching, or why it can't (also before the first keystroke in the file query).
+        let body_text = if self.status == Status::NoProgram {
+            t!("tools.no_program").into_owned()
+        } else if empty {
             self.mode.empty()
         } else if self.querying {
             t!("tools.searching").into_owned()
-        } else if self.status == Status::NoProgram {
-            t!("tools.no_program").into_owned()
         } else if self.status == Status::Failed {
             t!("tools.start_failed").into_owned()
         } else {

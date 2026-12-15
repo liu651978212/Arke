@@ -80,7 +80,7 @@ pub(super) const fn menu_glyph(action: &SidebarAction) -> Option<Icon> {
         A::DuplicateTab(_) => Icon::TabNew,
         A::NewTab => Icon::Plus,
         A::OpenWorkspaces | A::SaveWorkspace => Icon::Workspaces,
-        A::OpenCommandPalette => Icon::Bolt,
+        A::OpenCommandPalette | A::OpenShortcut(_) => Icon::Bolt,
         A::TabsToSide => Icon::TabsSide,
         A::ReopenClosedTab | A::RestoreAllRecycled => Icon::Restore,
         A::ShelfToHere { is_move: true } => Icon::Cut,
@@ -172,6 +172,7 @@ fn access_name(label: &str, action: &SidebarAction) -> Option<&'static str> {
         | A::MoreWorkspaces
         | A::OpenCommandPalette
         | A::TabsToSide
+        | A::OpenShortcut(_)
         | A::Layout(_) => return None,
     })
 }
@@ -238,7 +239,7 @@ const fn menu_group(action: &SidebarAction) -> u8 {
         | A::ReopenClosedTab => 5,
         A::Unsplit(_) | A::CloseSide(_) => 6,
         A::WindowMinimize | A::WindowMaximize | A::WindowRestore | A::WindowClose => 7,
-        A::OpenSettings => 8,
+        A::OpenSettings | A::OpenShortcut(_) => 8,
         A::ShelfToHere { .. } => 9,
         A::ShelfClear | A::ShelfRemove(_) => 10,
         A::HistoryJump { .. } | A::TimelineStep { .. } => 11,

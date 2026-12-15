@@ -90,6 +90,7 @@ pub(in crate::workspace) const fn item_icon(item: Item) -> Icon {
         Item::Shelf => Icon::Shelf,
         Item::ThisPc => Icon::Drive,
         Item::Network => Icon::NetDrive,
+        Item::Tools => Icon::Tools,
         Item::Tabs => Icon::TabsSide,
     }
 }

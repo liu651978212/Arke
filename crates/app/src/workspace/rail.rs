@@ -1,7 +1,7 @@
 //! The collapsed sidebar (#91, #122): a narrow column of icons, toggled with Ctrl+B or the button at
 //! its top. Home, the quick access folders, the pinned folders, the Recycle Bin and the Shelf, the
-//! drives (as their letters), the vertical tabs and Settings stay one click away, with their names
-//! on hover.
+//! drives (as their letters), the tools (Run, the global query, the process viewer), the vertical
+//! tabs and Settings stay one click away, with their names on hover.
 //!
 //! Resting the pointer at the window's left edge, beside the column's buttons, opens the full
 //! sidebar over the content until the pointer leaves it, like a browser's collapsed vertical tabs
@@ -10,6 +10,7 @@
 //! its items need the full width.
 
 use std::path::{Path, PathBuf};
+use std::rc::Rc;
 use std::time::Duration;
 
 use gpui::{
@@ -18,7 +19,7 @@ use gpui::{
 };
 use rust_i18n::t;
 
-use super::sidebar::{Sidebar, SidebarAction, display_name, place_icon};
+use super::sidebar::{Sidebar, SidebarAction, SidebarRow, display_name, place_icon};
 use super::{OpenPalette, ToggleSidebar, TooltipBelowExt as _, Workspace};
 use crate::layout::marks::{self, Mark};
 
@@ -102,6 +103,17 @@ fn rail_button(
     label: &str,
     selected: bool,
 ) -> gpui::Stateful<gpui::Div> {
+    rail_button_tip(id, icon, label, selected, label.to_owned())
+}
+
+/// [`rail_button`] with `tip` on hover: the tools' names and the keys they open by.
+fn rail_button_tip(
+    id: impl Into<ElementId>,
+    icon: AnyElement,
+    label: &str,
+    selected: bool,
+    tip: String,
+) -> gpui::Stateful<gpui::Div> {
     div()
         .id(id)
         .debug_selector({
@@ -121,7 +133,7 @@ fn rail_button(
         .when(selected, |d| d.bg(theme::selection()))
         .when(!selected, |d| d.hover(|s| s.bg(theme::wash())))
         .child(icon)
-        .tooltip(crate::workspace::tooltip(label.to_owned()))
+        .tooltip(crate::workspace::tooltip(tip))
 }
 
 fn icon(icon: Icon, selected: bool) -> AnyElement {
@@ -825,10 +837,58 @@ impl Sidebar {
                         places.extend(drives);
                     }
                 }
+                // Run, the global query and the process viewer, each one click away.
+                Item::Tools if !super::sidebar::section_hidden(SidebarSection::Tools, cx) => {
+                    let tools = self.rail_tools(cx);
+                    if !tools.is_empty() {
+                        if !places.is_empty() {
+                            places.push(divider());
+                        }
+                        places.extend(tools);
+                    }
+                }
                 _ => {}
             }
         }
         places
+    }
+
+    /// The Tools section's buttons: Run, the global query and the process viewer, with their
+    /// names and keys on hover; a right click sets a tool's key (the full sidebar's rows do too).
+    fn rail_tools(&self, cx: &App) -> Vec<AnyElement> {
+        super::sidebar::tool_specs(cx)
+            .into_iter()
+            .map(|spec| {
+                let open = Rc::new(spec.open);
+                let menu: Rc<Vec<SidebarRow>> = Rc::new(vec![(
+                    t!("sidebar.set_shortcut").into_owned().into(),
+                    SidebarAction::OpenShortcut(spec.command),
+                )]);
+                let right_menu = Rc::clone(&menu);
+                let tip = spec.shortcut.as_ref().map_or_else(
+                    || spec.label.clone(),
+                    |key| format!("{} ({key})", spec.label),
+                );
+                let id = spec.id;
+                rail_button_tip(
+                    format!("rail-tool-{id}"),
+                    icon(spec.icon, false),
+                    &spec.label,
+                    false,
+                    tip,
+                )
+                .on_click(self.on_window(move |this, _: &ClickEvent, window, cx| {
+                    open(this, window, cx);
+                }))
+                .on_mouse_down(
+                    MouseButton::Right,
+                    self.on_window(move |this, e: &MouseDownEvent, _, cx| {
+                        this.open_sidebar_menu(e.position, (*right_menu).clone(), cx);
+                    }),
+                )
+                .into_any_element()
+            })
+            .collect()
     }
 
     /// Home: open (Ctrl: in a new tab behind); while it is shown it stays, closing no tab (#581).

@@ -82,10 +82,21 @@ pub(crate) fn has_photo_viewer() -> bool {
     }
 }
 
-/// Whether the process viewer is beside Arke (the tools panel's button, Windows only).
-#[cfg(windows)]
+/// Whether the process viewer is beside Arke (the tools panel's button and the sidebar's row are
+/// hidden when it isn't). Windows only; elsewhere false. Probed once: the programs beside Arke
+/// don't come and go while it runs.
 pub(crate) fn has_process_viewer() -> bool {
-    winrust::program(winrust::TASK_MANAGER).is_some()
+    static PRESENT: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *PRESENT.get_or_init(|| {
+        #[cfg(windows)]
+        {
+            winrust::program(winrust::TASK_MANAGER).is_some()
+        }
+        #[cfg(not(windows))]
+        {
+            false
+        }
+    })
 }
 
 /// Starts the process viewer beside Arke (`rtaskmgr-win32.exe`); `Ok` once it has started.

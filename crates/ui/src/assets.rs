@@ -147,6 +147,8 @@ icons![
     Accent => "accent",
     // Context menu
     Terminal => "terminal",
+    // The sidebar's Tools section (run, file query, processes)
+    Tools => "tools",
     Phone => "phone",
     Pin => "pin",
     External => "external",

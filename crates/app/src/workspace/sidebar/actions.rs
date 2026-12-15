@@ -332,6 +332,9 @@ impl Workspace {
             SidebarAction::OpenSettings => {
                 self.open_settings(&super::super::OpenSettings, window, cx);
             }
+            SidebarAction::OpenShortcut(id) => {
+                self.open_shortcut_settings(id, window, cx);
+            }
         }
         cx.notify();
     }

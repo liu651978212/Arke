@@ -251,6 +251,8 @@ impl Sidebar {
         let this_pc_hidden = settings.is_hidden(SidebarSection::ThisPc);
         let network_collapsed = settings.is_collapsed(SidebarSection::Network);
         let network_hidden = settings.is_hidden(SidebarSection::Network);
+        let tools_collapsed = settings.is_collapsed(SidebarSection::Tools);
+        let tools_hidden = settings.is_hidden(SidebarSection::Tools);
         let shelf_hidden = settings.is_hidden(SidebarSection::Shelf);
         let recycle_hidden = settings.is_hidden(SidebarSection::RecycleBin);
         let favorites_hidden = settings.is_hidden(SidebarSection::Favorites);
@@ -356,6 +358,36 @@ impl Sidebar {
                         );
                     } else if editing {
                         items.push(hidden_section_row(Item::Network));
+                    }
+                }
+                // The tools: a heading like the places above, its rows opening the tools panel.
+                // A build without the Windows-only tools has no section at all.
+                Item::Tools => {
+                    if tools_hidden {
+                        if editing {
+                            items.push(hidden_section_row(Item::Tools));
+                        }
+                    } else {
+                        let rows = self.render_tools(cx);
+                        if !rows.is_empty() {
+                            if rule {
+                                items.push(section_rule(section_id(SidebarSection::Tools).0));
+                            }
+                            items.push(
+                                self.section_header(
+                                    SidebarSection::Tools,
+                                    tools_collapsed,
+                                    Vec::new(),
+                                    cx,
+                                )
+                                .into_any_element(),
+                            );
+                            if !tools_collapsed {
+                                let start = items.len();
+                                items.extend(rows);
+                                self.drop_in(SidebarSection::Tools, &mut items, start);
+                            }
+                        }
                     }
                 }
                 _ => {}

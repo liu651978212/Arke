@@ -13,8 +13,8 @@ use std::collections::HashMap;
 use std::rc::Rc;
 
 use gpui::{
-    AnyElement, App, ClickEvent, Context, Entity, FocusHandle, KeyDownEvent, Keystroke, Role,
-    SharedString, Subscription, Window, div, prelude::*,
+    AnyElement, App, ClickEvent, Context, Entity, FocusHandle, Focusable as _, KeyDownEvent,
+    Keystroke, Role, SharedString, Subscription, Window, div, prelude::*,
 };
 use rust_i18n::t;
 
@@ -83,6 +83,39 @@ pub(super) fn draw(p: &super::Page<'_>, cx: &mut Context<SettingsPanel>) -> AnyE
 }
 
 impl SettingsPanel {
+    /// Opens this page on `id`'s row and starts recording a key for it: the tools' sidebar rows
+    /// ask for it from their menus.
+    pub(super) fn record_command(
+        &mut self,
+        id: &'static str,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(command) = commands::find(id) else {
+            return;
+        };
+        self.show_category(super::registry::PageId::Shortcuts.ix(), cx);
+        let label = command.label();
+        self.shortcuts
+            .search
+            .update(cx, |search, cx| search.set_text(label, cx));
+        // `set_text` doesn't emit `Changed`: draw the filtered list here.
+        cx.notify();
+        self.record_shortcut(id, cx);
+        // Settings may have been open with the keyboard elsewhere (the sidebar): put it in the
+        // page, then on the filtered row once it is drawn, where the recording is announced.
+        let search = self.shortcuts.search.clone();
+        window.focus(&search.read(cx).focus_handle(cx), cx);
+        let this = cx.entity().downgrade();
+        window.defer(cx, move |window, cx| {
+            let _ = this.update(cx, |panel, cx| {
+                if let Some(row) = panel.shortcuts.rows.borrow().get(id).cloned() {
+                    window.focus(&row, cx);
+                }
+            });
+        });
+    }
+
     /// Starts recording a new key for `id`, instead of any recording before.
     fn record_shortcut(&mut self, id: &'static str, cx: &mut Context<Self>) {
         let this = cx.entity().downgrade();

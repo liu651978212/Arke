@@ -3,16 +3,15 @@
 //! Tree children are listed on a background thread (`Fs::read_dir`); the UI thread only renders results.
 //! The tree under This PC follows the active pane's folder (#241): the folders down to it expand
 //! by themselves and close again once it moves elsewhere.
-//! Favorites, the Windows folders, This PC and Network each collapse to their heading
-//! (remembered); Home doesn't. Every section but the tabs can be hidden from its heading's menu
-//! (Home's, the Recycle Bin's and the Shelf's from their rows'), and shown again from the menu of
-//! the sidebar's empty space (#323). The Recycle Bin, the Shelf and the Windows folders are
-//! sections of their own since 0.13 (#1026, #1028, #1081). The tiles belong to Favorites,
-//! under its heading (#648): hiding Home leaves them, hiding or collapsing Favorites takes them
-//! too (#463). Tiles drag like
-//! app icons on a phone (`workspace/tabdrag.rs`). A favorite (tile or list entry) dragged out of
-//! the sidebar and let go there leaves the favorites, like an app dragged off the macOS Dock, with
-//! Undo on a toast.
+//! Favorites, the Windows folders, This PC, Network and the tools each collapse to their
+//! heading (remembered); Home doesn't. Every section but the tabs can be hidden from its
+//! heading's menu (Home's, the Recycle Bin's and the Shelf's from their rows'), and shown again
+//! from the menu of the sidebar's empty space (#323). The Recycle Bin, the Shelf and the Windows
+//! folders are sections of their own since 0.13 (#1026, #1028, #1081). The tiles belong to
+//! Favorites, under its heading (#648): hiding Home leaves them, hiding or collapsing Favorites
+//! takes them too (#463). Tiles drag like app icons on a phone (`workspace/tabdrag.rs`). A
+//! favorite (tile or list entry) dragged out of the sidebar and let go there leaves the
+//! favorites, like an app dragged off the macOS Dock, with Undo on a toast.
 //! The context menu is the sidebar's own small menu (open in new tab, pin, favorites, ...).
 
 use std::collections::HashSet;
@@ -52,6 +51,7 @@ mod sections;
 mod submenu;
 mod tabs;
 mod tiles;
+mod tools;
 mod tree;
 
 pub(super) use favorites::favorite_tiles;
@@ -61,6 +61,7 @@ pub(super) use sections::{section_hidden, section_menu};
 pub(super) use submenu::SubMenu;
 pub(super) use tabs::tab_layout_button;
 pub(super) use tiles::TILE_LIFT;
+pub(super) use tools::tool_specs;
 pub(super) use tree::place_default_name;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -163,6 +164,9 @@ pub(super) enum SidebarAction {
     WindowRestore,
     WindowClose,
     OpenSettings,
+    /// The keyboard shortcut of command `id`: Settings › Keyboard shortcuts opens on its row,
+    /// recording a new key.
+    OpenShortcut(&'static str),
     OpenRecycleInNewTab,
     /// "Empty Recycle Bin" from the Recycle Bin row's menu (#679): opens the page, which asks
     /// first as its own button does.

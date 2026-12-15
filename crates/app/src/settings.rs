@@ -52,10 +52,10 @@ pub(crate) enum PinSlot {
     List(usize),
 }
 
-/// A sidebar section. Favorites, the Windows folders, This PC and Network collapse to their
-/// heading; Home and the Recycle Bin (their rows) never collapse, nor do the tabs. Every one but
-/// the tabs can be hidden (#323); the tiles belong to Favorites. The Shelf hides but doesn't
-/// collapse here: its own row opens and closes its items.
+/// A sidebar section. Favorites, the Windows folders, This PC, Network and the tools collapse
+/// to their heading; Home and the Recycle Bin (their rows) never collapse, nor do the tabs.
+/// Every one but the tabs can be hidden (#323); the tiles belong to Favorites. The Shelf hides
+/// but doesn't collapse here: its own row opens and closes its items.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub(crate) enum SidebarSection {
@@ -68,6 +68,9 @@ pub(crate) enum SidebarSection {
     /// The Recycle Bin's row, a section of its own since 0.13 (#1026): hidden while it isn't
     /// pinned (`Settings::recycle_pinned`), never stored in `hidden_sections`.
     RecycleBin,
+    /// The tools (Run, the global query, the process viewer): a section of its own, beside the
+    /// places, whose rows open the tools panel.
+    Tools,
 }
 
 /// Reads the collapsed sections, skipping names this version doesn't know (a section added later):
